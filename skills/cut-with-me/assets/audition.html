@@ -1,0 +1,222 @@
+<!doctype html>
+<!--
+This license covers the player code. Rights to supplied media stay with their respective owners.
+
+MIT License
+
+Copyright (c) 2026 tanwithme studio
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data: blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Which cut would you keep? · Cut With Me</title>
+<style>
+:root{color-scheme:light;--paper:#faf8f1;--ink:#1b1916;--line:#c7c4b9;--blue:#173fc6;--yellow:#f6d563;--muted:#615e55}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.4 system-ui,sans-serif;margin:0;padding:0 6vw}
+main,header,footer{max-width:1120px;margin:auto}
+header,footer,.bar,.tabs,.options,.actions,.identity,.progress{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,footer,.bar{justify-content:space-between}
+header{padding:24px 0 18px;border-bottom:1px solid}
+.identity{font-weight:830;font-size:21px;letter-spacing:-1.1px;gap:10px}
+.identity svg{width:34px;height:26px}
+.tag,.counter,.minor,footer{font:12px/1.45 ui-monospace,monospace;letter-spacing:.04em}
+.tag,.counter{font-weight:600;text-transform:uppercase}
+.tag{color:var(--blue)}
+main{display:grid;grid-template-columns:minmax(300px,min(440px,52vh)) minmax(320px,1fr);align-items:center;gap:clamp(30px,6.2vw,90px);padding:clamp(28px,5vh,76px) 0}
+h1{font:normal clamp(55px,6.25vw,84px)/.94 Georgia,"Times New Roman",serif;letter-spacing:-.05em;text-wrap:balance;margin:0 0 22px}
+h1 i{font-weight:400;color:var(--blue);padding-right:.08em}
+p{margin:10px 0}
+.intro{max-width:39ch;font-size:clamp(16px,1.4vw,20px);margin:0 0 25px;letter-spacing:-.015em}
+button,textarea,input{color:inherit;font:inherit}
+button{background:transparent;border:1px solid var(--ink);min-height:44px;padding:10px 18px;cursor:pointer;font-weight:600;border-radius:50px}
+button[disabled]{opacity:.4;cursor:default}
+button:hover:not(:disabled),summary:hover{text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+button[aria-pressed=true],button.primary{color:white;background:var(--ink)}
+button.primary{background:var(--blue);border-color:var(--blue)}
+.tabs{gap:6px}
+.tabs button{min-width:70px;min-height:42px;border-color:transparent;padding:8px 14px}
+.tabs button[aria-pressed=false]{border-color:var(--line)}
+.watch{border:none;padding:8px 0;color:var(--blue)}
+.stage{background:#201e1b;aspect-ratio:4/5;max-width:100%;width:100%;margin:12px 0;position:relative;overflow:hidden;display:grid;place-items:center}
+video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+[hidden]{display:none!important}
+.empty{color:white;text-align:center;width:74%;font:normal 28px/1.12 Georgia,serif}
+.counter{font-size:11px;letter-spacing:.08em}
+.progress{justify-content:space-between;gap:10px}
+.progress span{max-width:100%;overflow-wrap:anywhere}
+.progress .minor{color:var(--muted)}
+.options{gap:8px}
+.options button{font-size:15px;min-width:73px;padding:10px 16px;border-color:var(--line)}
+.options button[aria-pressed=true]{background:var(--yellow);border-color:var(--ink);color:var(--ink)}
+label{display:block;font-weight:660;font-size:15px;margin:21px 0 7px}
+textarea{display:block;border:1px solid var(--line);border-radius:3px;padding:12px;resize:vertical;width:100%;min-height:80px;background:transparent}
+textarea::placeholder{color:var(--muted)}
+details{font-size:14px;margin:12px 0 20px}
+summary{cursor:pointer;display:list-item;padding:4px 0;font-weight:570}
+details label{margin:9px 0 4px}
+input[type=file]{max-width:100%;padding:5px 0}
+details p,.note,footer{color:var(--muted)}
+.note{font-size:13px;line-height:1.5}
+.actions{gap:18px}
+.actions button:last-child{border:0;padding:6px}
+#message{color:var(--blue);min-height:1.4em;margin:5px 0 0;font-size:14px}
+#brief{background:#fffdf7;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:18px 0 32px}
+@media(max-width:790px){
+ body{padding:0 5vw}
+ header{padding:16px 0}
+ .identity{font-size:18px}.tag{font-size:10px}header{gap:4px}
+ main{grid-template-columns:1fr;padding:16px 0 26px;max-width:540px;gap:18px}
+ .stage{width:min(100%,41.6svh);max-height:52svh;max-width:100%;margin:9px auto 8px}
+ h1{font-size:clamp(42px,10vw,61px);margin-bottom:14px}
+ .intro{margin-bottom:16px}
+ .options button{flex:1;min-width:0;padding:10px 8px}
+ .tabs button{min-width:60px}
+ footer{gap:6px}
+}
+</style>
+</head>
+<body>
+<header>
+ <span class="identity"><svg viewBox="0 0 48 34" aria-hidden="true"><path fill="#173fc6" d="M0 0h27L14 34H0zM33 0h15v34H20z"/></svg>Cut With Me</span>
+ <span class="tag">A / B &nbsp; Screening room</span>
+</header>
+<main>
+ <section aria-label="Screening room">
+  <div class="bar">
+   <div class="tabs"><button id="a" aria-pressed="true">Cut A</button><button id="b" aria-pressed="false">Cut B</button></div>
+   <button class="watch" id="both">▶ &nbsp;Play both</button>
+  </div>
+  <div class="stage" id="stage">
+   <p class="empty" id="empty">Choose two short clips from your device below.</p>
+   <video controls playsinline preload="auto" aria-label="Cut A" id="va" hidden><!--CLIP-A--><!--TRACK-A--></video>
+   <video controls playsinline preload="auto" aria-label="Cut B" id="vb" hidden><!--CLIP-B--><!--TRACK-B--></video>
+  </div>
+  <div class="progress"><span id="current" class="counter" aria-live="polite">CUT A</span><span class="minor" id="watched">A / B</span></div>
+  <!--DIFFERENCE-->
+  <details id="inputs"><summary>Use your own cuts</summary>
+   <p>Pick two versions of one moment. The files stay in this tab. Replacing a clip clears the choice and notes.</p>
+   <label for="fa">Cut A</label><input id="fa" autocomplete="off" type="file" accept="video/*">
+   <label for="fb">Cut B</label><input id="fb" autocomplete="off" type="file" accept="video/*">
+  </details>
+ </section>
+ <section aria-labelledby="question">
+  <h1 id="question">Which cut would you <i>keep?</i></h1>
+  <p class="intro">Play both, then switch the order. Where did you lean in or lose interest?</p>
+  <div class="options" aria-label="Choose an edit" role="group">
+   <button aria-pressed="false">A</button><button aria-pressed="false">B</button><button aria-pressed="false">Both</button><button aria-pressed="false">Neither</button>
+  </div>
+  <label for="why">What made the difference?</label>
+  <textarea id="why" rows="2" placeholder="A beat you felt, a sound you missed, a detail you wanted to see…" maxlength="1600" autocomplete="off"></textarea>
+  <details><summary>Add an exception for the editor</summary>
+   <label for="exception">When would you do it differently?</label>
+   <textarea rows="2" id="exception" maxlength="1200" autocomplete="off"></textarea>
+  </details>
+  <div class="actions"><button class="primary" id="save">Save edit note ↓</button><button id="copy">Copy note</button></div>
+  <div id="message" role="status"></div>
+  <pre id="brief" hidden></pre>
+  <p class="note">For this edit only. Nothing uploads or syncs. Save your note before closing the page.</p>
+ </section>
+</main>
+<footer><span>by tanwithme studio</span><span>Local playback &nbsp; / &nbsp; No account needed</span></footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const ids=["a","b"], player=id=>$("v"+id), ready=id=>!!(player(id).getAttribute("src")||player(id).querySelector("source"));
+const buttons=[...document.querySelectorAll(".options button")];
+const files={}, ended=new Set();
+let active="a", next="", choice="", busy=false;
+function report(s){$("message").textContent=s}
+function clearNote(){report("");$("brief").hidden=true}
+function refresh(){
+  const both=ids.every(ready);
+  $("both").disabled=!both;
+  $("empty").hidden=ready(active);
+  for(const id of ids){
+    $(id).disabled=!ready(id);
+    $(id).setAttribute("aria-pressed",String(id===active));
+    player(id).hidden=id!==active||!ready(id);
+  }
+  $("current").textContent=ready(active)?"Cut "+active.toUpperCase():"No clip loaded";
+  $("watched").textContent=ended.size===2?"Both played":ended.size?"Played "+[...ended][0].toUpperCase():both?"A / B":"Choose two files";
+}
+function stop(){next="";ids.forEach(i=>player(i).pause())}
+function play(id,queue=""){
+  if(!ready(id))return;
+  stop(); active=id; next=queue; refresh();
+  const v=player(id); v.currentTime=0;
+  v.play().catch(e=>{if(e.name!=="AbortError")report("Press play on the video. If it will not start, try an H.264 MP4.")});
+}
+for(const id of ids){
+ const v=player(id);
+ $(id).onclick=()=>play(id);
+ v.onended=()=>{ended.add(id);refresh();if(next)play(next)};
+ v.onplay=()=>{for(const other of ids)if(id!==other)player(other).pause()};
+ v.onerror=()=>report("Could not play "+id.toUpperCase()+". Try a local H.264 MP4.");
+ $("f"+id).onchange=e=>{
+    const file=e.target.files[0];if(!file)return;
+    stop();if($('difference'))$('difference').remove();if(files[id])URL.revokeObjectURL(files[id]);
+    v.replaceChildren();v.removeAttribute("poster");files[id]=URL.createObjectURL(file);
+    v.src=files[id];v.load();active=id;ended.clear();choice="";
+    buttons.forEach(b=>b.setAttribute("aria-pressed","false"));
+    $("why").value=$("exception").value="";clearNote();refresh();
+ };
+}
+$("both").onclick=()=>play(active,active==="a"?"b":"a");
+document.onkeydown=e=>{
+ if(e.target.matches("input,textarea")||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ const k=e.key.toLowerCase();if(ids.includes(k))play(k);
+};
+for(const button of buttons)button.onclick=()=>{
+ choice=button.textContent;buttons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));clearNote();
+};
+$("why").oninput=$("exception").oninput=clearNote;
+function note(){
+ const why=$("why").value.trim(),exception=$("exception").value.trim();
+ if(!choice&&!why){report("Choose a cut or add a note first.");return ""}
+ const quote=s=>s.split("\n").map(t=>"> "+t).join("\n");
+ return ["# Edit note","This comparison only. Ask before reusing across projects.",
+   "Choice · "+(choice||"Open"),$("change")?$("change").textContent:"",why?"What mattered\n"+quote(why):"Reason still open.",
+   exception?"Exception\n"+quote(exception):"",
+   "This is feedback on one passage. Keep other approved layers intact."].filter(Boolean).join("\n\n")+"\n";
+}
+$("save").onclick=()=>{
+ const text=note();if(!text)return;
+ const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="edit-note.txt";
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ report("The note contains text only.");
+};
+$("copy").onclick=async()=>{
+ const text=note();if(!text||busy)return;
+ busy=true;
+ try{await navigator.clipboard.writeText(text);report("Copied to your clipboard.")}
+ catch{$("brief").textContent=text;$("brief").hidden=false;report("Select and copy your note below.")}
+ finally{busy=false}
+};
+$("inputs").open=!ids.every(ready);refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "placement": "Feed study B",
+  "size": [
+    640,
+    800
+  ],
+  "fps": 24,
+  "shots": [
+    {
+      "file": "clock.mp4",
+      "in": 0,
+      "frames": 120,
+      "beat": "Both calls and a full extra swing"
+    }
+  ],
+  "guide": {
+    "source": "Illustrative working margin only. Confirm with the placement preview.",
+    "box": [
+      0.08,
+      0.1,
+      0.88,
+      0.77
+    ]
+  },
+  "protect": [
+    {
+      "at": 0,
+      "frames": 120,
+      "box": [
+        0.18,
+        0.168,
+        0.69,
+        0.49
+      ],
+      "label": "Bird and doors"
+    }
+  ],
+  "captions": [
+    {
+      "at": 12,
+      "frames": 21,
+      "text": "[High whistle]"
+    },
+    {
+      "at": 78,
+      "frames": 25,
+      "text": "[Lower whistle]"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "cut-with-me-motion",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "preview": "remotion studio index.jsx",
+    "plate": "remotion render index.jsx Accent --image-format=png --pixel-format=yuva444p10le --codec=prores --prores-profile=4444 --concurrency=2 --overwrite=false"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "remotion": "4.0.550",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  }
+}

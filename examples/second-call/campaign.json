@@ -1,0 +1,40 @@
+{
+  "must_keep": [
+    {
+      "file": "clock.mp4",
+      "in": 15,
+      "frames": 15,
+      "fps": 24,
+      "reason": "First whistle in sync",
+      "sound": true
+    },
+    {
+      "file": "clock.mp4",
+      "in": 82,
+      "frames": 18,
+      "fps": 24,
+      "reason": "Return and lower note",
+      "sound": true
+    }
+  ],
+  "versions": [
+    {
+      "name": "feed",
+      "cut": "b.json",
+      "size": [
+        640,
+        800
+      ],
+      "frames": 120
+    },
+    {
+      "name": "vertical",
+      "cut": "vertical.json",
+      "size": [
+        540,
+        960
+      ],
+      "frames": 96
+    }
+  ]
+}

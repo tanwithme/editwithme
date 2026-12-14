@@ -1,0 +1,56 @@
+{
+  "placement": "Vertical social preview",
+  "size": [
+    540,
+    960
+  ],
+  "fps": 24,
+  "shots": [
+    {
+      "file": "clock.mp4",
+      "in": 0,
+      "frames": 48,
+      "beat": "First call and latch"
+    },
+    {
+      "file": "clock.mp4",
+      "in": 72,
+      "frames": 48,
+      "beat": "Return"
+    }
+  ],
+  "guide": {
+    "source": "Illustrative working margin only. Confirm with the placement preview.",
+    "box": [
+      0.08,
+      0.1,
+      0.88,
+      0.77
+    ]
+  },
+  "protect": [
+    {
+      "at": 0,
+      "frames": 96,
+      "box": [
+        0.1,
+        0.17,
+        0.71,
+        0.49
+      ],
+      "label": "Bird and doors"
+    }
+  ],
+  "captions": [
+    {
+      "at": 12,
+      "frames": 21,
+      "text": "[High whistle]"
+    },
+    {
+      "at": 54,
+      "frames": 25,
+      "text": "[Lower whistle]"
+    }
+  ]
+}
