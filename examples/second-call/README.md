@@ -1,25 +1,27 @@
 # The second call
 
-[Watch both versions](https://github.com/tanwithme/cut-with-me/releases/latest/download/second-call.html) before reading further. This is an original animated timing study. The cuckoo is a fictional mechanical toy. Every model, sound and cut in this example was made for the project.
+[Play both cuts with sound](https://github.com/tanwithme/editwithme/releases/latest/download/second-call.html) before you read on. We made the clock, the bird and every sound you hear for this example.
 
 [Source movie](clock.mp4) · [A](a.json) · [B](b.json) · [Vertical](vertical.json) · [Two-placement manifest](campaign.json)
 
 ## What changed?
 
-A uses source frames 0–47 and 72–119. B uses all 120 frames. With a 24 fps clock, the missing 24 frames remove one full pendulum cycle between the whistles. The doors are shut on both sides of the join. Both calls, their pitches and the second look are intact.
+I took one swing of the pendulum out of A. The doors were shut, so you might hear the difference before you see it.
 
-The question is what that interval does for you. If the shorter cut makes a tune, try protecting the rhythm in your own scene. If the longer cut makes the second call feel like a reply, look for another moment where a viewer could think the action is over. A different scene might call for the opposite edit.
+If A sounds like a tune, keep those notes together. If B makes you think the bird is done and then he comes back, that extra second is doing something. [Tell your agent which one you wanted.](../../skills/editwithme/references/taste.md)
 
-### Run a two-placement rehearsal
+At 24 fps, A uses frames 0–47 and 72–119. B plays all 120 frames. Both keep the original whistles and the second look.
+
+### Make a feed version and a vertical one
 
 From the repository root, run
 
 ```sh
-python3 skills/cut-with-me/scripts/cut.py campaign examples/second-call/campaign.json
-python3 skills/cut-with-me/scripts/cut.py campaign examples/second-call/campaign.json --out ../two-placements --guides
+python3 skills/editwithme/scripts/cut.py campaign examples/second-call/campaign.json
+python3 skills/editwithme/scripts/cut.py campaign examples/second-call/campaign.json --out ../two-placements --guides
 ```
 
-The example makes a five-second 4:5 feed study and a four-second 9:16 cut. These are small review rasters with illustrative margins. The vertical crop favors the bird and the clock face. The outer roof and pendulum can sit outside the inner guide. For a different brief, protect different details. Keep the guide copies out of publication.
+You’ll get a five-second 4:5 cut and a four-second 9:16 cut. These small previews use sample margins. The vertical crop keeps the bird and clock face in view. The roof and pendulum may extend past the guide. Check the actual placement before delivery. Keep the guide copies private.
 
 ### Rebuild the source
 

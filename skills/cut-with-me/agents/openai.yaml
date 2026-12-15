@@ -1,4 +1,0 @@
-interface:
-  display_name: "Cut With Me"
-  short_description: "Cut videos around the moments you want to keep"
-  default_prompt: "Use $cut-with-me to edit this footage for my audience and preserve the moment that makes it mine."

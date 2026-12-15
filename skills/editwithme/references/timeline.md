@@ -1,6 +1,6 @@
 # Local timeline and commands
 
-Run these commands from the `cut-with-me` skill folder. Or pass the absolute path to `scripts/cut.py` from any private project. On Windows use an appropriate Python launcher. Paths below are examples.
+Run these commands from the `editwithme` skill folder. Or pass the absolute path to `scripts/cut.py` from any private project. On Windows use an appropriate Python launcher. Paths below are examples.
 
 ## Requirements and boundaries
 
@@ -122,4 +122,4 @@ python3 scripts/cut.py replace approved.mp4 new-picture.mp4 review-02.mp4 --keep
 
 `compare` accepts `picture`, `sound` or `both`. It hashes packet payloads, timing, flags and selected stream properties for the protected kind. Exit 0 means those checks match, 1 means a difference, 2 means invalid input or incomplete checking. A mismatch after re-encoding can be perceptually negligible. A match says nothing about the intended change or audience response.
 
-For the [offline comparison](taste.md#let-the-person-see-the-fork), use `audition`. For an editable rough assembly see [the optional handoff](editors.md#editorial-interchange).
+For the [offline comparison](taste.md#compare-your-own-cuts), use `audition`. For an editable rough assembly see [the optional handoff](editors.md#editorial-interchange).

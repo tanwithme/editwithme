@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
-cli = here.parent / "skills" / "cut-with-me" / "scripts" / "cut.py"
+cli = here.parent / "skills" / "editwithme" / "scripts" / "cut.py"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("folder", type=Path)
 folder = parser.parse_args().folder.resolve()
@@ -32,7 +32,7 @@ try:
         "--b-srt",
         folder / "b/cut.srt",
         "--difference",
-        "A skips one swing of the pendulum. B leaves one more second between the two calls. Both keep the same notes and the same ending.",
+        "I took one second out of A while the doors were shut. In B, the bird waits an extra swing before he comes back. Did you hear a tune, or did you think he was done?",
     )
 except subprocess.CalledProcessError as error:
     sys.exit(error.returncode)

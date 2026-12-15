@@ -34,7 +34,7 @@ def export(plan, output):
     video = otio.schema.Track(name="Source", kind=otio.schema.TrackKind.Video)
     audio = otio.schema.Track(name="Sync", kind=otio.schema.TrackKind.Audio)
     tl.tracks.extend([video, audio])
-    tl.metadata["cut_with_me"] = {"canvas": plan.size, "scope": "rough cut only"}
+    tl.metadata["editwithme"] = {"canvas": plan.size, "scope": "rough cut only"}
     for index, item in enumerate(plan.spans):
         src = plan.sources[item["file"]]
         v = src["video"][0]

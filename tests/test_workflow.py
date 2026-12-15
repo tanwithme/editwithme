@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[1]
-SKILL = REPO / "skills" / "cut-with-me"
+SKILL = REPO / "skills" / "editwithme"
 SCRIPTS = SKILL / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
@@ -60,7 +60,7 @@ def dominant(rgb, channel):
 
 class Files(unittest.TestCase):
     def setUp(self):
-        d = tempfile.TemporaryDirectory(prefix="cut with me ")
+        d = tempfile.TemporaryDirectory(prefix="editwithme ")
         self.addCleanup(d.cleanup)
         self.root = Path(d.name)
 
@@ -68,6 +68,71 @@ class Files(unittest.TestCase):
         p = self.root / name
         p.write_text(json.dumps(data), encoding="utf-8")
         return p
+
+
+class Distribution(Files):
+    def test_installed_skill(self):
+        package = self.root / ".agents" / "skills" / "editwithme"
+        shutil.copytree(SKILL, package)
+        content = (package / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("\nname: editwithme\n", content)
+        agent = (package / "agents" / "openai.yaml").read_text(encoding="utf-8")
+        self.assertIn("$editwithme", agent)
+        for reference in re.findall(r"\]\((references/[^)]+)\)", content):
+            name, _, anchor = reference.partition("#")
+            path = package / name
+            self.assertTrue(path.is_file(), reference)
+            if anchor:
+                headings = re.findall(r"^#+ (.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
+                self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings])
+        for name in ("clock.mp4", "a.json"):
+            shutil.copyfile(SOURCE / name, self.root / name)
+        plan_data = run(
+            sys.executable, "-B", package / "scripts/cut.py", "check", self.root / "a.json"
+        )
+        self.assertEqual(json.loads(plan_data)["frames"], 96)
+
+    @unittest.skipUnless(shutil.which("node"), "Node is optional for the player note test")
+    def test_taste_rule_is_opt_in(self):
+        page = (SKILL / "assets/audition.html").read_text(encoding="utf-8")
+        # Exercise the player’s own note formatter with text fields in place of a browser.
+        start = page.index("function note()")
+        stamps = page[page.index("function timecode(") : page.index("function playable(")]
+        end = page.index('\n$("save").onclick', start)
+        before = """
+        const state={why:{value:"It felt like a reply."},again:{value:""},exception:{value:""},
+          taste:{open:false},difference:{open:false},change:{textContent:"Unopened reveal"}};
+        const marks={a:0.84,b:61.09}, ids=["a","b"];
+        const $=id=>state[id];
+        let choice="B";
+        """
+        after = """
+        const first=note();
+        state.again.value="Wait for the second call.";
+        state.exception.value="Unless both notes are one tune.";
+        if (note().includes("second call")) throw Error("closed rule leaked");
+        state.taste.open=true;
+        const next=note();
+        choice="Neither";
+        state.why.value="Change the framing.";
+        state.again.value=state.exception.value="";
+        console.log(JSON.stringify([first,next,note()]));
+        """
+        first, next_note, neither = json.loads(
+            run("node", "-e", before + stamps + page[start:end] + after)
+        )
+        self.assertIn("this edit only", first)
+        self.assertNotIn("Unopened reveal", first)
+        self.assertIn("Cut A · 0:00.84", first)
+        self.assertIn("Cut B · 1:01.09", first)
+        self.assertNotIn("Taste rule", first)
+        self.assertIn("this project only", next_note)
+        self.assertIn("It felt like a reply.", next_note)
+        self.assertIn("Wait for the second call.", next_note)
+        self.assertIn("Unless both notes are one tune.", next_note)
+        self.assertIn("Neither", neither)
+        self.assertIn("Change the framing.", neither)
+        self.assertNotIn("Taste rule", neither)
 
 
 class Dependencies(unittest.TestCase):

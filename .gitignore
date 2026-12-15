@@ -1,5 +1,6 @@
 # Local projects, outputs and secrets
 .work/
+.editwithme/
 private/
 projects/
 output/
@@ -41,7 +42,7 @@ renders/
 *.otf
 edit-note*.txt
 *.html
-!skills/cut-with-me/assets/audition.html
+!skills/editwithme/assets/audition.html
 timeline.json
 preferences.json
 # Build tools

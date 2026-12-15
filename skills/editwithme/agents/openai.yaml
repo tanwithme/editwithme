@@ -1,0 +1,7 @@
+interface:
+  display_name: "editwithme"
+  short_description: "Edit your footage, learn your taste and keep what matters"
+  brand_color: "#243E8D"
+  icon_small: "./assets/mark.svg"
+  icon_large: "./assets/mark.svg"
+  default_prompt: "Use $editwithme to cut my footage into a video I can watch. Follow the parts I liked in my references and keep the original files intact."

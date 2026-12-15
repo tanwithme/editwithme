@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut With Me. Local editorial utilities. Run with --help."""
+"""editwithme. Local editorial utilities. Run with --help."""
 
 import argparse
 import base64
@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
+import inputs
 import media
 from captions import import_srt
 from media import need
@@ -31,7 +32,10 @@ def campaign(manifest, folder=None, guides=False):
             "Choose unique lowercase version names with letters, numbers and hyphens.",
         )
         cut = media.local(path.parent, item["cut"], {".json"})
-        need(cut.parent == path.parent, "Keep the edit plans beside the campaign manifest.")
+        need(
+            cut.parent == path.parent,
+            "Keep the edit plans beside the campaign manifest.",
+        )
         plan = Plan(cut)
         need(
             plan.total == integer(item["frames"], "version frames", 1)
@@ -146,6 +150,22 @@ def dispatch(argv=None):
     sub.add_parser("doctor", help="check local dependencies")
     ins = sub.add_parser("inspect", help="inspect local streams, timing, rotation and color tags")
     ins.add_argument("media", nargs="+", type=Path)
+    link = sub.add_parser("reference", help="identify a share link or inspect a local video")
+    link.add_argument(
+        "source",
+        help="Instagram, TikTok or YouTube HTTPS link, video path or - for stdin",
+    )
+    taste = sub.add_parser(
+        "taste", help="read this project’s rules or save one at the maker’s request"
+    )
+    taste.add_argument("project", type=Path)
+    taste.add_argument(
+        "--save", metavar="NAME", help="create a new rule only with explicit permission"
+    )
+    taste.add_argument("--when")
+    taste.add_argument("--do", dest="action_to_take")
+    taste.add_argument("--because")
+    taste.add_argument("--unless")
     ref = sub.add_parser("study", help="find possible shot changes and quiet spans for review")
     ref.add_argument("media", type=Path)
     ref.add_argument("--threshold", type=float, default=0.32)
@@ -177,7 +197,8 @@ def dispatch(argv=None):
     check.add_argument("movie", type=Path)
     check.add_argument("--plan", type=Path)
     cmp = sub.add_parser(
-        "compare", help="test protected streams including timing and compressed packet hashes"
+        "compare",
+        help="test protected streams including timing and compressed packet hashes",
     )
     cmp.add_argument("original", type=Path)
     cmp.add_argument("revision", type=Path)
@@ -190,7 +211,8 @@ def dispatch(argv=None):
     swap.add_argument("output", type=Path)
     swap.add_argument("--keep", required=True, choices=["picture", "sound"])
     ab = sub.add_parser(
-        "audition", help="embed two small H.264 MP4 excerpts into one private offline page"
+        "audition",
+        help="embed two small H.264 MP4 excerpts into one private offline page",
     )
     ab.add_argument("a", type=Path)
     ab.add_argument("b", type=Path)
@@ -204,6 +226,18 @@ def dispatch(argv=None):
             return media.doctor()
         case "inspect":
             return [media.describe(path) for path in args.media]
+        case "reference":
+            source = sys.stdin.read(8194).rstrip("\r\n") if args.source == "-" else args.source
+            return inputs.reference(source)
+        case "taste":
+            return inputs.taste(
+                args.project,
+                args.save,
+                args.when,
+                args.action_to_take,
+                args.because,
+                args.unless,
+            )
         case "study":
             return study(args.media, args.threshold, args.db, args.hold)
         case "captions":
