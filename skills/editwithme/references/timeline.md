@@ -19,6 +19,8 @@ python3 scripts/cut.py verify /project/v01/cut.mp4 --plan /project/cut.json
 
 `study` suggests change points and quiet intervals. `--threshold 0.32 --db -40 --hold 0.25` are its default detection settings. The minimum quiet duration is in seconds. A cut hidden by a matched motion may be missed. Inspect the event. No automatic removals.
 
+For a [line, frame or unused source range](review.md), a [caption pace check](review.md#can-i-read-it) or [several pictures over one soundtrack](openings.md), use the same timeline. No second editor is required.
+
 ## Minimal plan
 
 Create a new JSON file beside the media. A single two-second selection at 24 fps can be this small.
@@ -65,7 +67,8 @@ An **illustrative** rehearsal with a two-second sound-led close-up, then three s
 }
 ```
 
-- **Shots** run in order. Each needs `file`, `in` and `frames`. Use MP4, M4V, MOV, MKV, WebM or a still PNG/JPEG at `in` zero. `fit` defaults to `cover` with a proportional crop. `anchor` sets the fraction of excess width and height removed from the left and top, from 0 to 1. It defaults to the center. `contain` uses black padding and takes no anchor. Check borders at export. A `beat` is a private note.
+- **Shots** run in order. Each needs `file`, `in` and `frames`. Use MP4, M4V, MOV, MKV, WebM or a still PNG/JPEG at `in` zero. `fit` defaults to `cover` with a proportional crop. `anchor` sets the fraction of excess width and height removed from the left and top, from 0 to 1. It defaults to the center. `contain` uses black padding and takes no anchor. Check borders at export. A `beat` is a private note. Optional `crop` is `[left, top, width, height]` in even pixels in the upright source, applied before fitting. Check the entire action, especially after rotation.
+- **Markers** are private reminders on the output clock. Give each `at`, `frames`, `label` and optionally `kind` of `picture`, `sound` or `note`. [Look up a marker](review.md#find-a-line-or-an-action) without rendering.
 - **Sound** follows the source. Use `mute: true` or `gain_db` between −90 and +12. A silent shot gets stereo silence. One optional bed starts with the timeline and must last the full cut. Use a pre-mixed bed for timed changes. The engine mixes at 48 kHz stereo without automatic ducking or loudness normalization. Listen for clipping and inspect the actual decoded mix. Use separate stems or a DAW when needed.
 - **Boxes** use normalized `[left, top, right, bottom]` corners in the final canvas. Protected subjects and interface obstructions use `protect` with time spans. `guide.source` names the guide and its status. [Guide procedure](placements.md)
 - **Layers** have `file`, `at`, `frames`, `box` and optional source `in`. They fit proportionally inside the box, are silent and use hard entries and exits. Use PNG, supported video or straight-alpha MOV. Inspect actual transparency. The default `overlay` requires the box to fit the guide and avoid protected areas and other overlays during the same time. A `role` of `cutaway` permits full-frame B-roll over continuing original sound. It still respects declared protected subjects. It fits inside its box, so preframe it to fill when necessary. Layers paint in list order, then captions. Review overlaps with cutaways manually.

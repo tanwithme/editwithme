@@ -12,6 +12,12 @@ That’s a brief. There’s no need to fill out a form.
 
 Use `python3 scripts/cut.py inspect /project/take.mov` for technical details. Check that you can see motion and hear the relevant passage. For unplayable camera formats, use an authorized local viewing copy and keep the original for finishing. If the chat exposes only a thumbnail, ask for a supported upload or local path. Never send private video to a conversion site.
 
+## Search a shoot by what happened
+
+Look for the hand offering the cup, the other hand taking it and the empty hand that comes back. A search for “cup” can miss the exchange. Use the maker’s selected sources and any authorized local index. Keep full-quality originals separate from proxies. Check which take, camera, date and source range actually match. An alternate crop or a shorter export of the same take can look like new footage.
+
+Watch a little before and after the likely hit with sound. Note the source time, the action you saw, the sound you heard and what changes in the next shot. Try an unexpected relationship alongside the obvious illustration when it can change the story. For missing material, [look at unused intervals](review.md#what-did-we-leave-out) and quiet holds before asking for another shoot. A few thumbnails can support a shortlist, never a claim that the rest of the shoot has nothing useful.
+
 ## Follow a pasted link
 
 Use the agent’s available browser, platform connector or authorized video viewer. Open the original link. Confirm the intended post and passage. A link shared for reference grants no right to reuse the music, voice, footage, illustrations or brand.

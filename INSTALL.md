@@ -6,7 +6,7 @@ Use an agent that can read your clips and run local commands. Install the skill 
 
 [Download the ZIP](https://github.com/tanwithme/editwithme/releases/latest/download/editwithme.zip). Move the extracted `editwithme` folder to your project’s `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Check that `SKILL.md` is directly inside `editwithme`. Start a fresh session and type `$editwithme` or `/editwithme`, respectively.
 
-If you already use version 1, install this version alongside it and call `editwithme` by name. Keep any changes you made to your old copy. Your footage and notes stay where you put them.
+**Updating to 2.1.0?** Save a copy of your current skill outside the agent’s skills folder first, including any local changes. Put the new `editwithme` folder in the same position. Avoid nesting one copy inside another. Your existing 2.0 plans still work. Leave footage, project notes, taste rules and exports in their original project. For version 1, keep the earlier skill alongside this one and call `editwithme` by name.
 
 ## With a terminal
 
@@ -15,14 +15,16 @@ Run one of these commands from your project's Git repository using a [recent Git
 **Codex**
 
 ```sh
-gh skill install tanwithme/editwithme editwithme@v2.0.0 --agent codex --scope project
+gh skill install tanwithme/editwithme editwithme@v2.1.0 --agent codex --scope project
 ```
 
 **Claude Code**
 
 ```sh
-gh skill install tanwithme/editwithme editwithme@v2.0.0 --agent claude-code --scope project
+gh skill install tanwithme/editwithme editwithme@v2.1.0 --agent claude-code --scope project
 ```
+
+Confirm the installed `SKILL.md` says `2.1.0`. Restart your session after updating. If a previous install is already in place, keep your changes before replacing it. The folder method works without GitHub CLI.
 
 ## Make a video
 
@@ -41,6 +43,8 @@ Ask your agent to run `python3 scripts/cut.py doctor` from the installed skill f
 | I need to… | Use |
 |---|---|
 | Cut footage, reframe, mix sound or add captions | [Local FFmpeg tools](skills/editwithme/references/timeline.md) |
+| Try different opening pictures over one answer | [Opening comparison](skills/editwithme/references/openings.md) |
+| Trace a line or fix a subtitle on a clean export | [Review and revisions](skills/editwithme/references/review.md) |
 | Animate a graphic across several versions | [Remotion](skills/editwithme/references/editors.md#remotion) |
 | Make a 3D object or turntable | [Blender](skills/editwithme/references/editors.md#blender) |
 | Keep a Reel editable in Instagram Edits | [The Mac app’s own MCP connection](skills/editwithme/references/editors.md#instagram-edits), if available |

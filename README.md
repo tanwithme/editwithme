@@ -23,6 +23,20 @@ Your agent picks the shots, cuts the footage, mixes sound and checks the export.
 
 Links depend on what your agent can play. If a post won’t open, an excerpt or a description works too. [How references work](skills/editwithme/references/footage.md)
 
+## A few things you can ask for
+
+> I filmed a potter trying to get a lid to fit. Start with the rattle. In one cut, show me the bowl. In the other, stay on her face. Let both run through her answer.
+
+[Compare two openings](skills/editwithme/references/openings.md) with one soundtrack and one ending. [Watch the five-second example](https://github.com/tanwithme/editwithme/releases/latest/download/two-openings.mp4) with sound. On the left you see the clock. On the right you’re close enough to watch the doors open. One second in, the pictures meet. [Try it on the example footage.](examples/second-call/README.md#change-the-first-picture-instead)
+
+> Make a journal from the month. I keep coming back to the way she listens before she tries again. Can you find that in the other clips too?
+
+[Connect the scenes](skills/editwithme/references/making.md) through a gesture, a sound or a person you get to know. For a film about the bowl, stay close enough to see the rim change. Then show me what happens when she puts the lid back on.
+
+> Where did she say “I thought it fit”? And can you fix the spelling in the subtitles? I like the cut as it is.
+
+[Find the line](skills/editwithme/references/review.md) in the edit and the original recordings. Trace the voice under the cutaway. Check when the words get hard to read. A new subtitle file can leave the movie exactly as it was.
+
 ## What I mean by taste
 
 I screen record myself editing so I can show AI where I cut. The harder part to explain is *why*.
@@ -43,9 +57,9 @@ I still want it shorter. Take the second out of my question. Keep the look.
 
 [Teach it yours.](skills/editwithme/references/taste.md) Give feedback in your own words. It applies to this edit. Ask it to remember a rule for the project if you want it to come up again.
 
-## One second makes a difference
+## What if you kept the extra second?
 
-[Hear both cuts in nine seconds](https://github.com/tanwithme/editwithme/releases/latest/download/second-call.html). Open the downloaded HTML in a browser with sound. Mark the moment that made you pick one.
+[Hear both cuts in nine seconds](https://github.com/tanwithme/editwithme/releases/latest/download/second-call.html). Open the downloaded HTML in a browser with sound. This time the difference is how long the bird waits before he comes back. Mark the moment that made you pick one.
 
 [![The optional offline player compares two edits of a cuckoo clock.](examples/second-call/screening-room.png)](https://github.com/tanwithme/editwithme/releases/latest/download/second-call.html)
 

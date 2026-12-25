@@ -3,7 +3,8 @@
 import re
 from pathlib import Path
 
-from media import need
+from media import file_digest, need
+from plan import read
 from render import save
 
 
@@ -99,4 +100,34 @@ def import_srt(plan, out, final, sources):
         "plan": out.name,
         "cues": len(result),
         "review": "Check against the final mix, including names, negatives and meaningful sounds.",
+    }
+
+
+def subtitles(plan, movie, output):
+    """Apply a text-only revision to a matching clean export, preserving both versions."""
+    movie = movie.resolve()
+    need(movie.name == "cut.mp4" and movie.is_file(), "Choose the original rendered cut.mp4.")
+    report = read(movie.parent / "timeline.json")
+    need(
+        isinstance(report, dict) and report.get("movie_sha256") == file_digest(movie),
+        "Movie has changed or has no matching export fingerprint.",
+    )
+    need(
+        plan.captions and not plan.data.get("caption_style") and not report.get("caption_style"),
+        "Use a clean movie and a plan with sidecar captions. Burned captions need new pictures.",
+    )
+    now = plan.handoff()
+    for key in ("size", "fps", "frames", "shots", "layers_pixels", "bed", "silent_sources"):
+        need(
+            now[key] == report.get(key),
+            f"Plan changed at {key}. Recheck the sound edit and timeline.",
+        )
+    need(output.suffix.lower() == ".srt", "Use a new SRT path.")
+    with output.open("x", encoding="utf-8") as stream:
+        stream.write(plan.srt())
+    return {
+        "movie_sha256": report["movie_sha256"],
+        "subtitle": str(output),
+        "cues": len(plan.captions),
+        "review": "Select the new subtitle track in the player. Check words and timing against this movie.",
     }

@@ -13,8 +13,10 @@ sys.dont_write_bytecode = True
 
 import inputs
 import media
-from captions import import_srt
+import moments
+from captions import import_srt, subtitles
 from media import need
+from openings import openings
 from plan import Plan, array, integer, keys, label, read
 from render import render, save
 from study import study
@@ -183,12 +185,49 @@ def dispatch(argv=None):
         metavar=("FILE", "SRT"),
         help="shot file and source SRT, repeat as needed",
     )
+    find = sub.add_parser(
+        "find", help="trace a caption, marked moment or frame to sound and picture"
+    )
+    find.add_argument("plan", type=Path, help="edit plan or saved timeline.json")
+    find.add_argument("phrase", nargs="?")
+    find.add_argument("--frame", type=int)
+    find.add_argument(
+        "--source",
+        nargs=2,
+        metavar=("FILE", "SRT"),
+        help="look for a line in a source transcript and trace it forward",
+    )
+    find.add_argument("--marker", action="store_true", help="look in marker labels and shot notes")
+    find.add_argument("--max-gap", type=float, default=1.0, help="seconds allowed between cues")
+    pace = sub.add_parser("pace", help="flag dense or brief cues for a reading check")
+    pace.add_argument("plan", type=Path)
+    pace.add_argument("--cps", type=float, default=30)
+    pace.add_argument("--seconds", type=float, default=0.4)
+    gaps = sub.add_parser("unused", help="find unselected picture or sound in one source")
+    gaps.add_argument("plan", type=Path)
+    gaps.add_argument("source", help="source name relative to the plan")
+    gaps.add_argument("--also", type=Path, action="append", default=[])
+    gaps.add_argument("--track", choices=["picture", "sound", "either"], default="either")
+    side = sub.add_parser(
+        "subtitles", help="give a verified clean movie a revised SRT without re-encoding"
+    )
+    side.add_argument("plan", type=Path)
+    side.add_argument("movie", type=Path)
+    side.add_argument("output", type=Path)
     cut = sub.add_parser("check", help="validate a plan and print the timeline for a native editor")
     cut.add_argument("plan", type=Path)
     cut = sub.add_parser("render", help="render a plan into a new private directory")
     cut.add_argument("plan", type=Path)
     cut.add_argument("folder", type=Path)
     cut.add_argument("--guides", action="store_true")
+    heads = sub.add_parser(
+        "openings", help="compare different first pictures over the same sound and ending"
+    )
+    heads.add_argument("manifest", type=Path)
+    heads.add_argument("--out", type=Path, help="new folder for all cuts, omit for preflight")
+    heads.add_argument(
+        "--side-by-side", action="store_true", help="also make a private two-up viewing copy"
+    )
     batch = sub.add_parser("campaign", help="check every version first, render only with --out")
     batch.add_argument("manifest", type=Path)
     batch.add_argument("--out", type=Path)
@@ -242,10 +281,22 @@ def dispatch(argv=None):
             return study(args.media, args.threshold, args.db, args.hold)
         case "captions":
             return import_srt(Plan(args.plan), args.output, args.final, args.source)
+        case "find":
+            return moments.find(
+                args.plan, args.phrase, args.frame, args.marker, args.max_gap, args.source
+            )
+        case "pace":
+            return moments.pace(args.plan, args.cps, args.seconds)
+        case "unused":
+            return moments.unused([args.plan, *args.also], args.source, args.track)
+        case "subtitles":
+            return subtitles(Plan(args.plan), args.movie, args.output)
         case "check":
             return Plan(args.plan).handoff()
         case "render":
             return render(Plan(args.plan), args.folder, args.guides)
+        case "openings":
+            return openings(args.manifest, args.out, args.side_by_side)
         case "campaign":
             return campaign(args.manifest, args.out, args.guides)
         case "verify":
@@ -263,7 +314,9 @@ if __name__ == "__main__":
         result = dispatch()
         print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
         if isinstance(result, dict) and (
-            result.get("match") is False or result.get("core") is False
+            result.get("match") is False
+            or result.get("core") is False
+            or result.get("matches") == []
         ):
             sys.exit(1)
     except (OSError, ValueError, OverflowError, RecursionError) as error:

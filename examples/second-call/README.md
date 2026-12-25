@@ -12,6 +12,20 @@ If A sounds like a tune, keep those notes together. If B makes you think the bir
 
 At 24 fps, A uses frames 0–47 and 72–119. B plays all 120 frames. Both keep the original whistles and the second look.
 
+### Change the first picture instead
+
+[Watch both views together](https://github.com/tanwithme/editwithme/releases/latest/download/two-openings.mp4). This pair keeps the full five seconds of B. The [opening recipe](openings.json) uses the whole clock on the left and a crop of the doors on the right. Both return to the same picture at frame 24. The first whistle lasts across that cut.
+
+From the repository root, try the [opening comparison](../../skills/editwithme/references/openings.md) and [trace the sound](../../skills/editwithme/references/review.md).
+
+```sh
+python3 skills/editwithme/scripts/cut.py openings examples/second-call/openings.json --out ../starts --side-by-side
+python3 skills/editwithme/scripts/cut.py find ../starts/cut-2/timeline.json "high whistle"
+python3 skills/editwithme/scripts/cut.py unused examples/second-call/a.json clock.mp4
+```
+
+The first lookup should give you one sound interval and two picture intervals. The second should find the missing second of A, from 2 to 3 seconds. Keep the two questions separate. Which view do you want at the start? How long should the bird keep us waiting?
+
 ### Make a feed version and a vertical one
 
 From the repository root, run

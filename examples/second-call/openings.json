@@ -1,0 +1,17 @@
+{
+  "cut": "b.json",
+  "join": 24,
+  "openings": [
+    {
+      "name": "The clock",
+      "why": "See where the sound comes from before it starts."
+    },
+    {
+      "name": "The doors",
+      "why": "Watch the crack between the doors. How long before you know what you’re looking at?",
+      "picture": [
+        {"file": "clock.mp4", "in": 0, "frames": 24, "crop": [164, 154, 472, 590]}
+      ]
+    }
+  ]
+}

@@ -24,15 +24,24 @@ class Error(ValueError):
     pass
 
 
+def file_digest(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def need(ok, message):
     if not ok:
         raise Error(message)
 
 
-def command(args):
+def command(args, *, cwd=None):
     try:
         result = subprocess.run(
             list(map(str, args)),
+            cwd=cwd,
             stdin=subprocess.DEVNULL,
             capture_output=True,
             check=False,
@@ -336,6 +345,10 @@ def replace(baseline, change, keep, output):
         "Conform replacement duration and start first.",
     )
     maps = ["0:V:0", "1:a:0"] if keep == "picture" else ["1:V:0", "0:a:0"]
+    # The default MP4 muxer may expand a 1/24 time base to 1/12288. Preserve the
+    # actual video time base instead of weakening the protected packet comparison.
+    clock = Fraction((a if keep == "picture" else b)[0]["time_base"])
+    timing = ["-video_track_timescale", str(clock.denominator)] if clock.numerator == 1 else []
     command(
         [
             *FF,
@@ -355,6 +368,7 @@ def replace(baseline, change, keep, output):
             "-1",
             "-c",
             "copy",
+            *timing,
             "-movflags",
             "+faststart",
             output.resolve(),

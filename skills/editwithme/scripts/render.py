@@ -4,7 +4,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from media import FF, INPUT, command, need, verify
+from media import FF, INPUT, command, file_digest, need, verify
 
 
 def save(path, data):
@@ -13,7 +13,7 @@ def save(path, data):
         f.write("\n")
 
 
-def build(plan, temp):
+def build(plan, temp, *, split_at=None, picture_only=False):
     rate = plan.rate
     clock = f"settb=expr=1/{rate.numerator},setpts=N*{rate.denominator}"
     graph = []
@@ -68,16 +68,22 @@ def build(plan, temp):
         src = plan.sources[shot["file"]]
         i = source(src["file"], src["still"], shot["in"], shot["frames"])
         sizing = fit(w, h, shot.get("fit", "cover"), shot.get("anchor"))
-        graph.append(f"{video(i, shot['frames'])},{sizing},format=yuv420p[v{i}]")
+        crop = ""
+        if "crop" in shot:
+            x, y, cw, ch = shot["crop"]
+            crop = f"crop={cw}:{ch}:{x}:{y},"
+        graph.append(f"{video(i, shot['frames'])},{crop}{sizing},format=yuv420p[v{i}]")
         sample_count = round(shot["end"] * 48000 / rate) - round(shot["at"] * 48000 / rate)
-        audio(i, shot, sample_count, shot.get("mute") or not src["audio"])
+        if not picture_only:
+            audio(i, shot, sample_count, shot.get("mute") or not src["audio"])
     n = len(plan.spans)
     graph.append("".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0,{clock}[base]")
-    graph.append(
-        "".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1,asetpts=N/SR/TB[sync]"
-    )
+    if not picture_only:
+        graph.append(
+            "".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1,asetpts=N/SR/TB[sync]"
+        )
     mix = "sync"
-    if "bed" in plan.data:
+    if "bed" in plan.data and not picture_only:
         bed = plan.data["bed"]
         i = source(plan.sources[bed["file"]]["file"], False, bed["in"], plan.total)
         audio(i, bed, round(plan.total * 48000 / rate), False)
@@ -110,6 +116,12 @@ def build(plan, temp):
             f"enable='between(n,{start},{stop - 1})'[p{j}]"
         )
         picture = f"p{j}"
+    if split_at is not None:
+        graph += [
+            f"[{picture}]split=2[first][rest]",
+            f"[first]trim=end_frame={split_at},{clock}[head]",
+            f"[rest]trim=start_frame={split_at},{clock}[tail]",
+        ]
     filter_graph = ";\n".join(graph)
     # Avoid long OS command lines. Older FFmpeg builds use the script option.
     if len(filter_graph) < 12000:
@@ -122,20 +134,15 @@ def build(plan, temp):
             "-filter_complex_script" if "-filter_complex_script" in flags else "-/filter_complex",
             str(script),
         ]
-    return [
+    inputs_and_graph = [
         *FF,
         "-filter_complex_threads",
         "2",
         *(a for group in inputs for a in group),
         *options,
-        "-map",
-        f"[{picture}]",
-        "-map",
-        f"[{mix}]",
-        "-map_metadata",
-        "-1",
-        "-map_chapters",
-        "-1",
+    ]
+    clean = ["-map_metadata", "-1", "-map_chapters", "-1"]
+    video_options = [
         "-r",
         str(rate),
         "-fps_mode",
@@ -154,12 +161,38 @@ def build(plan, temp):
         "bt709",
         "-color_range",
         "tv",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "192k",
-        "-ar",
-        "48000",
+    ]
+    audio_options = ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+    if split_at is not None or picture_only:
+        # Independent closed segments. All variants copy the very same tail and AAC stream.
+        part = [*clean, *video_options, "-bf", "0", "-video_track_timescale", str(rate.numerator)]
+        if picture_only:
+            return [*inputs_and_graph, "-map", f"[{picture}]", *part]
+        return [
+            *inputs_and_graph,
+            "-map",
+            "[head]",
+            *part,
+            temp / "head.mp4",
+            "-map",
+            "[tail]",
+            *part,
+            temp / "tail.mp4",
+            "-map",
+            f"[{mix}]",
+            *clean,
+            *audio_options,
+            temp / "mix.m4a",
+        ]
+    return [
+        *inputs_and_graph,
+        "-map",
+        f"[{picture}]",
+        "-map",
+        f"[{mix}]",
+        *clean,
+        *video_options,
+        *audio_options,
         "-movflags",
         "+faststart",
     ]
@@ -217,6 +250,7 @@ def render(plan, folder, guides=False):
         command([*build(plan, temp), temp / "picture.mp4"])
         report = plan.handoff()
         report["verification"] = verify(temp / "picture.mp4", report)
+        report["movie_sha256"] = file_digest(temp / "picture.mp4")
         report["status"] = "decoded locally, editorial review and release permission separate"
         if guides:
             proof(plan, temp / "picture.mp4", temp / "guides.mp4")

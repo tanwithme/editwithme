@@ -161,13 +161,13 @@ def caption_layout(root, style, size):
 
 
 class Plan:
-    def __init__(self, path):
+    def __init__(self, path, *, data=None):
         self.path = Path(path).resolve()
         self.root = self.path.parent
         data = self.data = keys(
-            read(self.path),
+            read(self.path) if data is None else data,
             "size fps shots",
-            "guide protect layers captions caption_style bed placement",
+            "guide protect layers captions caption_style bed placement markers",
         )
         self.placement = label(data.get("placement", "local review"), "placement")
         self.size = [integer(n, "canvas", 64, 8192) for n in array(data["size"], "size", 2)]
@@ -179,7 +179,7 @@ class Plan:
         self.spans = []
         self.total = 0
         for i, shot in enumerate(array(data["shots"], "shots")):
-            keys(shot, "file in frames", "fit anchor gain_db mute beat", "shot")
+            keys(shot, "file in frames", "fit anchor gain_db mute beat crop", "shot")
             fit = shot.get("fit", "cover")
             need(fit in ("cover", "contain"), "Choose cover or contain.")
             if "anchor" in shot:
@@ -189,6 +189,25 @@ class Plan:
                 label(shot["beat"], "beat")
             self.audio_settings(shot)
             clip = self.source(shot, "video")
+            if "crop" in shot:
+                # The renderer crops after FFmpeg's automatic display rotation.
+                v = clip["video"][0]
+                width, height = v["width"], v["height"]
+                rotate = next(
+                    (d["rotation"] for d in v.get("side_data_list", []) if "rotation" in d), 0
+                )
+                need(rotate % 90 == 0, "Conform unusual rotation before cropping.")
+                if rotate % 180:
+                    width, height = height, width
+                x, y, w, h = [integer(n, "crop") for n in array(shot["crop"], "crop", 4)]
+                need(
+                    all(v % 2 == 0 for v in (x, y, w, h))
+                    and w >= 2
+                    and h >= 2
+                    and x + w <= width
+                    and y + h <= height,
+                    "Use an even [left, top, width, height] crop inside the upright picture.",
+                )
             if not clip["audio"] and not shot.get("mute"):
                 self.warnings.append(f"Shot {i + 1} has no audio. Inserting silence.")
             self.spans.append({**shot, "at": self.total, "end": self.total + shot["frames"]})
@@ -198,6 +217,12 @@ class Plan:
             bed = keys(data["bed"], "file in gain_db", where="bed")
             self.audio_settings(bed)
             self.source({**bed, "frames": self.total}, "audio")
+        self.markers = array(data.get("markers", []), "markers")
+        for marker in self.markers:
+            keys(marker, "at frames label", "kind", "marker")
+            interval(marker, self.total)
+            label(marker["label"], "marker label")
+            need(marker.get("kind", "note") in ("sound", "picture", "note"), "Invalid marker kind.")
         self.guide = None
         self.protected = []
         self.art = []
@@ -361,6 +386,9 @@ class Plan:
             "seconds": float(self.total / self.rate),
             "timeline": "zero-based output frames, end exclusive",
             "shots": self.spans,
+            "markers": self.markers,
+            "silent_sources": [name for name, src in self.sources.items() if not src["audio"]],
+            "stills": [name for name, src in self.sources.items() if src["still"]],
             "guide": self.data.get("guide"),
             "safe_pixels": self.guide,
             "protect_pixels": self.protected,

@@ -13,7 +13,7 @@ Imagine a potter fitting a lid. It rattles. She wipes clay off the rim and tries
 
 If the feed is full of perfect finished pots, the rattle might be the most interesting thing in it. If the viewer needs to know which lid fits, give them a clear look at both pieces.
 
-Play each opening through the answer. What did the first second make you expect? Did you get it? Keep the stronger one. If the lid still rattles, let it rattle. Never fake a reaction, hide a qualification or turn someone’s embarrassment into the pitch.
+Play each opening through the answer. What did the first second make you expect? Did you get it? For one edit, pick the start the footage can sustain. For a requested [comparison](openings.md), give the maker both playable cuts. If the lid still rattles, let it rattle. Never fake a reaction, hide a qualification or turn someone’s embarrassment into the pitch.
 
 ## When you need audience research
 
@@ -32,3 +32,13 @@ Low views alone can’t tell you what went wrong. Check who saw it, who started,
 For a test, change one thing. Compare similar audiences, placement, spend, objective and post age. Check how the platform counts a view. Compare the share of starts still watching at the same point after both versions deliver the proof. Separate replays when possible. Report gaps and noisy samples.
 
 If the goal was qualified inquiries, count those too. A bigger audience can be the wrong one. Keep results separate from the maker’s taste. Ask before posting, spending or running a live test.
+
+## Which cut did people actually see?
+
+When the question is views, use observed views. Before there are posts, describe the editorial idea and what would change your mind. Never forecast a winner from a vote, a crop or a retention guess.
+
+Start from the actual post and work back to the exact export, cover and copy. A last-minute recut is a different revision. Keep a dated local note with the account, platform, post ID as text, published and observed times with offsets, native metric name, count, distribution and source. A missing count stays unknown. For a new local render, `movie_sha256` in `timeline.json` identifies the file. Verify the link between that file and the published post separately.
+
+Compare the same account, surface, metric, age and distribution. For example, take one reading per post near 24 hours. Never sum cumulative snapshots. Keep paid, unboosted trial, organic, mixed and unknown delivery separate. If the same movie appeared with two covers, that can tell you something about packaging. It cannot settle an opening-picture test.
+
+Return the counts, dates and links alongside a competing explanation. With very few posts, call the pattern tentative. Let the evidence change the next comparison while keeping the maker’s stated taste intact. No posting, private access request or scheduled follow-up follows from a review.
